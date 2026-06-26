@@ -18,6 +18,8 @@ export const FinanceProvider = ({ children }) => {
     if (token) {
       fetchTransactions()
       fetchCategories()
+      fetchGoals()
+      processRecurring()
     }
   }, [token])
 
@@ -38,9 +40,51 @@ export const FinanceProvider = ({ children }) => {
     setTransactions([res.data, ...transactions])
   }
 
+  const updateTransaction = async (id, data) => {
+  const res = await axios.put(`${API}/transactions/${id}`, data)
+  setTransactions(transactions.map(t => t._id === id ? res.data : t))
+}
+
   const deleteTransaction = async (id) => {
     await axios.delete(`${API}/transactions/${id}`)
     setTransactions(transactions.filter(t => t._id !== id))
+  }
+
+  const processRecurring = async () => {
+  try {
+    const res = await axios.post(`${API}/transactions/process-recurring`)
+    if (res.data.processed > 0) {
+      fetchTransactions()
+    }
+  } catch (err) {
+    console.error(err)
+  }
+}
+
+const [goals, setGoals] = useState([])
+
+  const fetchGoals = async () => {
+    try {
+      const res = await axios.get(`${API}/goals`)
+      setGoals(res.data)
+    } catch (err) {
+      console.error(err)
+    }
+  }
+
+  const addGoal = async (data) => {
+    const res = await axios.post(`${API}/goals`, data)
+    setGoals([...goals, res.data])
+  }
+
+  const addMoneyToGoal = async (id, amount) => {
+    const res = await axios.put(`${API}/goals/${id}/add`, { amount })
+    setGoals(goals.map(g => g._id === id ? res.data : g))
+  }
+
+  const deleteGoal = async (id) => {
+    await axios.delete(`${API}/goals/${id}`)
+    setGoals(goals.filter(g => g._id !== id))
   }
 
   const fetchCategories = async () => {
@@ -76,7 +120,9 @@ export const FinanceProvider = ({ children }) => {
   return (
     <FinanceContext.Provider value={{
       transactions, categories, loading,
-      addTransaction, deleteTransaction,
+      addTransaction, deleteTransaction, 
+      updateTransaction, processRecurring,
+      goals, addGoal, addMoneyToGoal,deleteGoal,
       fetchTransactions, addCategory,
       deleteCategory, fetchCategories,
       totalIncome, totalExpenses, balance

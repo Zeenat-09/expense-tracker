@@ -6,6 +6,8 @@ import Dashboard from './pages/Dashboard'
 import Transactions from './pages/Transactions'
 import Categories from './pages/Categories'
 import Reports from './pages/Reports'
+import Profile from './pages/Profile'
+import Goals from './pages/Goals'
 import Navbar from './components/Navbar'
 
 function App() {
@@ -23,6 +25,8 @@ function App() {
         <Route path="/transactions" element={user ? <Transactions /> : <Navigate to="/login" />} />
         <Route path="/categories" element={user ? <Categories /> : <Navigate to="/login" />} />
         <Route path="/reports" element={user ? <Reports /> : <Navigate to="/login" />} />
+        <Route path="/profile" element={user ? <Profile /> : <Navigate to="/login" />} />
+        <Route path="/goals" element={user ? <Goals /> : <Navigate to="/login" />} />
       </Routes>
     </div>
   )

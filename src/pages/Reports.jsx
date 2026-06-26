@@ -7,7 +7,7 @@ import {
 const COLORS = ['#6366f1', '#22c55e', '#f59e0b', '#ef4444', '#8b5cf6', '#06b6d4', '#f97316', '#ec4899']
 
 function Reports() {
-  const { transactions, totalIncome, totalExpenses, balance } = useFinance()
+  const { transactions, categories, totalIncome, totalExpenses, balance } = useFinance()
 
   // Spending by category
   const categoryData = transactions
@@ -42,6 +42,28 @@ function Reports() {
   return (
     <div className="max-w-6xl mx-auto px-4 py-8">
       <h2 className="text-2xl font-bold text-gray-800 mb-6">Reports & Insights</h2>
+
+      {/* Budget Alerts */}
+      {categories.filter(c => c.budget).map(c => {
+        const spent = transactions
+          .filter(t => t.type === 'expense' && t.category === c.name)
+          .reduce((sum, t) => sum + t.amount, 0)
+        const percentage = (spent / c.budget) * 100
+        if (percentage < 50) return null
+        return (
+          <div key={c._id} className={`p-4 rounded-xl mb-3 flex justify-between items-center ${
+            percentage >= 100 ? 'bg-red-100 text-red-700' : 'bg-yellow-100 text-yellow-700'
+          }`}>
+            <span>
+              {percentage >= 100 ? '🚨' : '⚠️'} <strong>{c.name}</strong>
+              {percentage >= 100
+                ? ` — Over budget! Spent $${spent.toFixed(2)} of $${c.budget}`
+                : ` — ${percentage.toFixed(0)}% of budget used ($${spent.toFixed(2)} of $${c.budget})`
+              }
+            </span>
+          </div>
+        )
+      })}
 
       {/* Summary */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
